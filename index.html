@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>किसान योजना साथी (Kisan Yojana Saathi)</title>
+  <style>
+    :root {
+      --bg: #f5f7f2;
+      --card: #ffffff;
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #ef6c00;
+      --text: #1c251e;
+      --muted: #5a6b5d;
+      --border: #d8e2d9;
+      --danger: #b71c1c;
+      --danger-bg: #ffebee;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+    header { background: var(--primary); color: #fff; padding: 1.25rem 1rem; text-align: center; }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.55rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+    .container { max-width: 960px; margin: 1.25rem auto; padding: 0 1rem 3rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+    .preset-btn { background: var(--primary-light); color: var(--primary); border: 1px solid #b7dfba; border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.85rem; cursor: pointer; font-weight: 600; }
+    .preset-btn:hover { background: #d4edd6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 0.8rem; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; }
+    select, input[type="number"] { width: 100%; padding: 0.55rem 0.65rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; }
+    .checks { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.9rem; font-size: 0.9rem; }
+    .checks label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; cursor: pointer; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.1rem; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 0.7rem 1.3rem; border-radius: 8px; font-size: 0.98rem; font-weight: 600; cursor: pointer; }
+    .btn-secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); padding: 0.65rem 1.1rem; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+    .scheme-card { border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 10px; padding: 1.1rem; margin-bottom: 1rem; background: #fff; }
+    .scheme-card.ineligible { border-left-color: var(--danger); opacity: 0.92; }
+    .badge { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; margin-right: 0.4rem; }
+    .badge-central { background: #e3f2fd; color: #0d47a1; }
+    .badge-state { background: #fff3e0; color: #e65100; }
+    .badge-gov { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+    .badge-no { background: var(--danger-bg); color: var(--danger); }
+    .doc-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+    .doc-chip { font-size: 0.82rem; background: #f1f5f1; border: 1px solid var(--border); padding: 0.25rem 0.6rem; border-radius: 6px; cursor: pointer; user-select: none; }
+    .doc-chip.checked { background: #e8f5e9; border-color: #66bb6a; text-decoration: line-through; color: #2e7d32; }
+    .portal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.8rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); }
+    .portal-link { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; padding: 0.48rem 0.95rem; border-radius: 7px; font-size: 0.88rem; font-weight: 600; }
+    .portal-link.secondary { background: #2e7d32; }
+    .note { font-size: 0.83rem; color: var(--muted); }
+    .saved-box { background: #eef6ee; border: 1px solid #c5dfc7; border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌾 किसान योजना साथी (Kisan Yojana Saathi)</h1>
+    <p>सरल हिंदी में अपनी खेती की जानकारी भरें और केंद्र व राज्य की प्रमाणित सरकारी योजनाएँ खोजें</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <strong>तुरंत परीक्षण के लिए उदाहरण प्रोफ़ाइल चुनें:</strong>
+      <div class="presets">
+        <button class="preset-btn" onclick="applyPreset('up_small')">1. यूपी लघु किसान (1.5 हेक्टेयर, गेहूँ/धान)</button>
+        <button class="preset-btn" onclick="applyPreset('tenant')">2. बटाईदार / भूमिहीन किसान (सब्जी व पशुपालन)</button>
+        <button class="preset-btn" onclick="applyPreset('solar')">3. सिंचाई व सोलर पंप इच्छुक (2.5 हेक्टेयर)</button>
+        <button class="preset-btn" onclick="applyPreset('taxpayer')">4. आयकर दाता किसान (अपात्रता जाँच)</button>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="state">राज्य (State)</label>
+          <select id="state">
+            <option value="UP">उत्तर प्रदेश (Uttar Pradesh)</option>
+            <option value="BR">बिहार (Bihar)</option>
+            <option value="MP">मध्य प्रदेश (Madhya Pradesh)</option>
+            <option value="RJ">राजस्थान (Rajasthan)</option>
+            <option value="MH">महाराष्ट्र (Maharashtra)</option>
+            <option value="OTHER">अन्य राज्य (Other State)</option>
+          </select>
+        </div>
+        <div>
+          <label for="landType">भूमि स्वामित्व स्थिति</label>
+          <select id="landType">
+            <option value="owner">स्वयं की खतौनी / मालिक किसान</option>
+            <option value="tenant">बटाईदार / पट्टेदार (किराये की जमीन)</option>
+            <option value="landless">भूमिहीन कृषि श्रमिक / पशुपालक</option>
+          </select>
+        </div>
+        <div>
+          <label for="landSize">खेती योग्य भूमि (हेक्टेयर में)</label>
+          <input type="number" id="landSize" step="0.1" min="0" value="1.5" />
+        </div>
+        <div>
+          <label for="crop">मुख्य फसल / गतिविधि</label>
+          <select id="crop">
+            <option value="cereals">अनाज (गेहूँ, धान, मक्का)</option>
+            <option value="horticulture">बागवानी / सब्जी / फल</option>
+            <option value="oilseeds">तिलहन / दलहन (सरसों, चना)</option>
+            <option value="dairy">डेयरी / पशुपालन / मछली पालन</option>
+          </select>
+        </div>
+        <div>
+          <label for="need">मुख्य आवश्यकता</label>
+          <select id="need">
+            <option value="all">सभी उपयुक्त योजनाएँ दिखाएँ</option>
+            <option value="income">सीधी आर्थिक सहायता (DBT)</option>
+            <option value="insurance">फसल बीमा व प्राकृतिक आपदा सुरक्षा</option>
+            <option value="credit">कम ब्याज कृषि ऋण / KCC</option>
+            <option value="irrigation">सोलर पंप / सिंचाई / कृषि यंत्र</option>
+          </select>
+        </div>
+        <div>
+          <label for="category">सामाजिक वर्ग</label>
+          <select id="category">
+            <option value="GEN">सामान्य (General)</option>
+            <option value="OBC">अन्य पिछड़ा वर्ग (OBC)</option>
+            <option value="SCST">अनुसूचित जाति / जनजाति (SC/ST)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" id="aadhaarBank" checked /> आधार व बैंक खाता NPCI से लिंक है</label>
+        <label><input type="checkbox" id="kccActive" /> पहले से किसान क्रेडिट कार्ड (KCC) है</label>
+        <label><input type="checkbox" id="incomeTax" /> परिवार में कोई आयकर (Income Tax) दाता है</label>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="evaluateSchemes()">🔍 उपयुक्त योजनाएँ खोजें</button>
+        <button class="btn-secondary" onclick="window.print()">🖨️ सूची प्रिंट / PDF सेव करें</button>
+      </div>
+    </div>
+
+    <div id="resultsArea"></div>
+    <div id="savedArea" class="saved-box"></div>
+  </div>
+
+  <script>
+    const SCHEMES = [
+      {
+        id: "pmkisan",
+        name: "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+        level: "केंद्र सरकार",
+        type: "income",
+        benefit: "₹6,000 प्रति वर्ष (₹2,000 की 3 समान किस्तों में सीधे बैंक खाते में)",
+        domain: "pmkisan.gov.in",
+        applyUrl: "https://pmkisan.gov.in",
+        statusUrl: "https://pmkisan.gov.in/BeneficiaryStatus_New.aspx",
+        docs: ["आधार कार्ड", "खतौनी / भूमि रिकॉर्ड", "NPCI लिंक बैंक पासबुक", "मोबाइल नंबर (OTP हेतु)"],
+        check: (p) => {
+          if (p.incomeTax) return { ok: false, reason: "अपात्र: परिवार में आयकर दाता होने पर PM-KISAN का लाभ नहीं मिलता।" };
+          if (p.landType !== "owner" || p.landSize <= 0) return { ok: false, reason: "अपात्र: स्वयं के नाम पर कृषि भूमि (खतौनी) होना अनिवार्य है।" };
+          return { ok: true, reason: "पात्र: स्वयं की कृषि भूमि और गैर-आयकर दाता श्रेणी के अंतर्गत पूर्ण पात्र।" };
+        }
+      },
+      {
+        id: "pmfby",
+        name: "प्रधानमंत्री फसल बीमा योजना (PMFBY)",
+        level: "केंद्र सरकार",
+        type: "insurance",
+        benefit: "खरीफ पर मात्र 2%, रबी पर 1.5% और बागवानी पर 5% प्रीमियम पर पूर्ण फसल नुकसान भरपाई",
+        domain: "pmfby.gov.in",
+        applyUrl: "https://pmfby.gov.in",
+        statusUrl: "https://pmfby.gov.in",
+        docs: ["आधार कार्ड", "खतौनी या बटाईदारी/किरायानामा प्रमाण", "बुवाई प्रमाण पत्र", "बैंक पासबुक"],
+        check: (p) => {
+          if (p.landType === "landless" && p.crop === "dairy") return { ok: false, reason: "अपात्र: यह योजना अधिसूचित फसलों की बुवाई करने वाले किसानों के लिए है।" };
+          return { ok: true, reason: "पात्र: मालिक व बटाईदार दोनों प्रकार के फसल उत्पादक किसान आवेदन कर सकते हैं।" };
+        }
+      },
+      {
+        id: "kcc",
+        name: "किसान क्रेडिट कार्ड (KCC) एवं ब्याज अनुदान योजना",
+        level: "केंद्र सरकार (JanSamarth)",
+        type: "credit",
+        benefit: "₹3 लाख तक का अल्पकालिक ऋण समय पर भुगतान करने पर मात्र 4% वार्षिक प्रभावी ब्याज पर",
+        domain: "jansamarth.in",
+        applyUrl: "https://www.jansamarth.in",
+        statusUrl: "https://www.myscheme.gov.in",
+        docs: ["आधार कार्ड", "पैन कार्ड (₹1.60 लाख से अधिक ऋण पर)", "भूमि दस्तावेज / पशुपालन प्रमाण", "पासपोर्ट फोटो"],
+        check: (p) => {
+          if (p.kccActive) return { ok: true, reason: "पात्र (नवीनीकरण / सीमा वृद्धि): आप अपने बैंक से KCC लिमिट बढ़वा सकते हैं या पशुपालन KCC जोड़ सकते हैं।" };
+          return { ok: true, reason: "पात्र: खेती, बटाईदारी या पशुपालन हेतु कम ब्याज कार्यशील पूंजी के लिए उपयुक्त।" };
+        }
+      },
+      {
+        id: "pmkusum",
+        name: "पीएम-कुसुम सोलर पंप योजना (PM-KUSUM)",
+        level: "केंद्र + राज्य अनुदान",
+        type: "irrigation",
+        benefit: "2 HP से 7.5 HP सोलर पंप पर 60% तक सरकारी सब्सिडी (30% केंद्र + 30% राज्य)",
+        domain: "pmkusum.mnre.gov.in",
+        applyUrl: "https://pmkusum.mnre.gov.in",
+        statusUrl: "https://www.myscheme.gov.in",
+        docs: ["आधार कार्ड", "खतौनी (सिंचाई स्रोत विवरण सहित)", "बैंक पासबुक", "स्व-घोषणा पत्र"],
+        check: (p) => {
+          if (p.landType !== "owner" || p.landSize < 0.4) return { ok: false, reason: "अपात्र: सोलर पंप स्थापना हेतु स्वयं की न्यूनतम सिंचित कृषि भूमि आवश्यक है।" };
+          return { ok: true, reason: "पात्र: डीजल पंप का खर्च घटाने और दिन में मुफ्त सिंचाई हेतु अत्यंत उपयोगी।" };
+        }
+      },
+      {
+        id: "up_dbt",
+        name: "उत्तर प्रदेश पारदर्शी किसान सेवा योजना (बीज व कृषि यंत्र अनुदान)",
+        level: "राज्य सरकार (उत्तर प्रदेश)",
+        type: "irrigation",
+        benefit: "प्रमाणित बीज, कृषि यंत्र व सोलर उपकरणों पर 40% से 50% तक सीधा DBT अनुदान",
+        domain: "agriculture.up.gov.in",
+        applyUrl: "https://agriculture.up.gov.in",
+        statusUrl: "https://www.myscheme.gov.in",
+        docs: ["UP कृषि पोर्टल पंजीकरण संख्या", "आधार कार्ड", "खतौनी", "NPCI सक्रिय बैंक खाता"],
+        check: (p) => {
+          if (p.state !== "UP") return { ok: false, reason: "अपात्र: यह योजना केवल उत्तर प्रदेश के पंजीकृत किसानों के लिए है।" };
+          return { ok: true, reason: "पात्र: उत्तर प्रदेश के किसान बीज, जिप्सम व कृषि यंत्र सब्सिडी हेतु ऑनलाइन टोकन बुक कर सकते हैं।" };
+        }
+      },
+      {
+        id: "myscheme_all",
+        name: "राज्य विशेष कृषि एवं बागवानी योजना खोज (myScheme पोर्टल)",
+        level: "केंद्र व सभी राज्य",
+        type: "all",
+        benefit: "आपके राज्य, वर्ग और फसल के अनुसार सभी सक्रिय सब्सिडी व बीमा योजनाओं की लाइव सूची",
+        domain: "myscheme.gov.in",
+        applyUrl: "https://www.myscheme.gov.in",
+        statusUrl: "https://www.myscheme.gov.in",
+        docs: ["आधार नंबर", "राज्य निवास विवरण", "भूमि / व्यवसाय श्रेणी"],
+        check: () => ({ ok: true, reason: "पात्र: अपने राज्य के नवीनतम पोर्टल नियम और आवेदन तिथियाँ सीधे जाँचें।" })
+      }
+    ];
+
+    let savedIds = JSON.parse(localStorage.getItem("kisan_saved_hi") || "[]");
+
+    function applyPreset(key) {
+      if (key === "up_small") {
+        document.getElementById("state").value = "UP";
+        document.getElementById("landType").value = "owner";
+        document.getElementById("landSize").value = 1.5;
+        document.getElementById("crop").value = "cereals";
+        document.getElementById("need").value = "all";
+        document.getElementById("incomeTax").checked = false;
+      } else if (key === "tenant") {
+        document.getElementById("state").value = "BR";
+        document.getElementById("landType").value = "tenant";
+        document.getElementById("landSize").value = 1.0;
+        document.getElementById("crop").value = "horticulture";
+        document.getElementById("need").value = "credit";
+        document.getElementById("incomeTax").checked = false;
+      } else if (key === "solar") {
+        document.getElementById("state").value = "UP";
+        document.getElementById("landType").value = "owner";
+        document.getElementById("landSize").value = 2.5;
+        document.getElementById("crop").value = "cereals";
+        document.getElementById("need").value = "irrigation";
+        document.getElementById("incomeTax").checked = false;
+      } else if (key === "taxpayer") {
+        document.getElementById("state").value = "MP";
+        document.getElementById("landType").value = "owner";
+        document.getElementById("landSize").value = 3.0;
+        document.getElementById("crop").value = "oilseeds";
+        document.getElementById("need").value = "all";
+        document.getElementById("incomeTax").checked = true;
+      }
+      evaluateSchemes();
+    }
+
+    function toggleSave(id) {
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter(x => x !== id);
+      } else {
+        savedIds.push(id);
+      }
+      localStorage.setItem("kisan_saved_hi", JSON.stringify(savedIds));
+      evaluateSchemes();
+    }
+
+    function evaluateSchemes() {
+      const profile = {
+        state: document.getElementById("state").value,
+        landType: document.getElementById("landType").value,
+        landSize: parseFloat(document.getElementById("landSize").value) || 0,
+        crop: document.getElementById("crop").value,
+        need: document.getElementById("need").value,
+        category: document.getElementById("category").value,
+        aadhaarBank: document.getElementById("aadhaarBank").checked,
+        kccActive: document.getElementById("kccActive").checked,
+        incomeTax: document.getElementById("incomeTax").checked
+      };
+
+      const container = document.getElementById("resultsArea");
+      let html = "";
+
+      if (!profile.aadhaarBank) {
+        html += `<div class="card" style="border-left:5px solid #ef6c00; background:#fff8e1;">
+          <strong>⚠️ महत्वपूर्ण बैंक चेतावनी:</strong> आपने दर्शाया है कि आपका बैंक खाता आधार/NPCI से लिंक नहीं है। किसी भी DBT योजना का पैसा पाने के लिए पहले अपनी बैंक शाखा में जाकर <strong>NPCI Aadhaar Seeding</strong> अवश्य कराएँ।
+        </div>`;
+      }
+
+      const filtered = SCHEMES.filter(s => profile.need === "all" || s.type === profile.need || s.type === "all");
+
+      filtered.forEach(s => {
+        const res = s.check(profile);
+        const isSaved = savedIds.includes(s.id);
+        html += `
+          <div class="scheme-card ${res.ok ? "" : "ineligible"}">
+            <div>
+              <span class="badge ${s.level.includes('राज्य') ? 'badge-state' : 'badge-central'}">${s.level}</span>
+              <span class="badge badge-gov">✓ प्रमाणित: ${s.domain}</span>
+              ${!res.ok ? '<span class="badge badge-no">अपात्र</span>' : ''}
+            </div>
+            <h3 style="margin:0.45rem 0 0.3rem;">${s.name}</h3>
+            <p style="margin:0.2rem 0;"><strong>लाभ:</strong> ${s.benefit}</p>
+            <p style="margin:0.2rem 0; color:${res.ok ? '#1b5e20' : '#b71c1c'};"><strong>स्थिति:</strong> ${res.reason}</p>
+            <div style="margin-top:0.5rem;">
+              <span class="note">आवश्यक दस्तावेज़ (तैयार होने पर क्लिक करके टिक करें):</span>
+              <div class="doc-list">
+                ${s.docs.map(d => `<span class="doc-chip" onclick="this.classList.toggle('checked')">☐ ${d}</span>`).join("")}
+              </div>
+            </div>
+            <div class="portal-row">
+              <a class="portal-link" href="${s.applyUrl}" target="_blank" rel="noopener noreferrer">आधिकारिक पोर्टल पर आवेदन करें ↗</a>
+              <a class="portal-link secondary" href="${s.statusUrl}" target="_blank" rel="noopener noreferrer">स्थिति / विवरण जाँचें ↗</a>
+              <button class="btn-secondary" onclick="toggleSave('${s.id}')">${isSaved ? '★ सहेजा गया' : '☆ सूची में सहेजें'}</button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const box = document.getElementById("savedArea");
+      const items = SCHEMES.filter(s => savedIds.includes(s.id));
+      if (!items.length) {
+        box.innerHTML = "<strong>📌 सहेजी गई योजनाएँ:</strong> अभी कोई योजना सहेजी नहीं गई है। ऊपर किसी भी योजना कार्ड पर '☆ सूची में सहेजें' दबाएँ।";
+        return;
+      }
+      box.innerHTML = `<strong>📌 आपकी सहेजी गई योजनाएँ (${items.length}):</strong><ul>` +
+        items.map(s => `<li><strong>${s.name}</strong> — <a href="${s.applyUrl}" target="_blank" rel="noopener noreferrer">${s.domain} ↗</a></li>`).join("") +
+        `</ul><span class="note">नोट: आवेदन करने से पहले संबंधित आधिकारिक .gov.in पोर्टल पर नवीनतम दिशा-निर्देश व अंतिम तिथि अवश्य सत्यापित करें।</span>`;
+    }
+
+    evaluateSchemes();
+  </script>
+</body>
+</html>
